@@ -21,12 +21,16 @@ type ContactResult = { ok: true } | { ok: false; error: string };
 
 function clean(value: unknown, max: number) {
   if (typeof value !== "string") return "";
-  return value.replace(/\u0000/g, "").replace(/[\r\n]+/g, " ").trim().slice(0, max);
+  return value
+    .replaceAll("\0", "")
+    .replace(/[\r\n]+/g, " ")
+    .trim()
+    .slice(0, max);
 }
 
 function cleanMessage(value: unknown, max: number) {
   if (typeof value !== "string") return "";
-  return value.replace(/\u0000/g, "").trim().slice(0, max);
+  return value.replaceAll("\0", "").trim().slice(0, max);
 }
 
 function escapeHtml(value: string) {
@@ -71,14 +75,22 @@ export const sendContactMessage = createServerFn({ method: "POST" })
     }
     if (message.length < 5) return { ok: false, error: "Please enter a message." };
 
-    const apiKey = env("BREVO_API_KEY");
-    const senderEmail = env("BREVO_SENDER_EMAIL");
-    const senderName = env("BREVO_SENDER_NAME") || "Capco LLC";
+    const host = env("SMTP_HOST") || "smtp.office365.com";
+    const port = Number(env("SMTP_PORT")) || 587;
+    const user = env("SMTP_USER");
+    const pass = env("SMTP_PASS");
+    const senderEmail = env("SMTP_SENDER_EMAIL") || user;
+    const senderName = env("SMTP_SENDER_NAME") || "Capco LLC";
     const toEmail = env("CONTACT_TO_EMAIL");
 
-    if (!apiKey || !senderEmail || !toEmail) {
-      console.error("Contact email is not configured. Set BREVO_API_KEY, BREVO_SENDER_EMAIL, and CONTACT_TO_EMAIL.");
-      return { ok: false, error: "The contact form is not configured yet. Please call us instead." };
+    if (!user || !pass || !toEmail) {
+      console.error(
+        "Contact email is not configured. Set SMTP_USER, SMTP_PASS, and CONTACT_TO_EMAIL.",
+      );
+      return {
+        ok: false,
+        error: "The contact form is not configured yet. Please call us instead.",
+      };
     }
 
     const safe = {
@@ -119,32 +131,26 @@ export const sendContactMessage = createServerFn({ method: "POST" })
       message,
     ].join("\n");
 
-    let response: Response;
     try {
-      response = await fetch("https://api.brevo.com/v3/smtp/email", {
-        method: "POST",
-        headers: {
-          accept: "application/json",
-          "content-type": "application/json",
-          "api-key": apiKey,
-        },
-        body: JSON.stringify({
-          sender: { name: senderName, email: senderEmail },
-          to: [{ email: toEmail, name: "Capco LLC" }],
-          replyTo: { email, name },
-          subject: `Website enquiry: ${subject} — ${name}`,
-          htmlContent,
-          textContent,
-        }),
+      const { default: nodemailer } = await import("nodemailer");
+      const transporter = nodemailer.createTransport({
+        host,
+        port,
+        secure: port === 465,
+        requireTLS: port === 587,
+        auth: { user, pass },
+      });
+
+      await transporter.sendMail({
+        from: `"${senderName.replaceAll('"', "")}" <${senderEmail}>`,
+        to: toEmail,
+        replyTo: { name, address: email },
+        subject: `Website enquiry: ${subject} — ${name}`,
+        html: htmlContent,
+        text: textContent,
       });
     } catch (error) {
-      console.error("Brevo request failed", error);
-      return { ok: false, error: "We couldn't send your message. Please try again or call us." };
-    }
-
-    if (!response.ok) {
-      const body = await response.text();
-      console.error("Brevo rejected the contact email", response.status, body);
+      console.error("Outlook SMTP send failed", error);
       return { ok: false, error: "We couldn't send your message. Please try again or call us." };
     }
 
