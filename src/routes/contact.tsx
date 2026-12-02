@@ -3,7 +3,17 @@ import { PageHero } from "@/components/site/PageHero";
 import { PageLayout } from "@/components/site/PageLayout";
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Mail, Phone, MapPin, Clock, Send, CheckCircle2, Building2, Printer, Star } from "lucide-react";
+import {
+  Mail,
+  Phone,
+  MapPin,
+  Clock,
+  Send,
+  CheckCircle2,
+  Building2,
+  Printer,
+  Star,
+} from "lucide-react";
 import { BRANCHES_DATA, HEAD_OFFICE_PHONE, HEAD_OFFICE_PHONE_DISPLAY } from "@/data/branches";
 import { sendContactMessage } from "@/lib/contact-email";
 
@@ -24,11 +34,18 @@ function ContactPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [form, setForm] = useState({
-    name: "", company: "", email: "", phone: "", subject: "", message: "",
+    name: "",
+    company: "",
+    email: "",
+    phone: "",
+    subject: "",
+    message: "",
   });
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-    setForm(f => ({ ...f, [e.target.name]: e.target.value }));
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>,
+  ) => {
+    setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -38,12 +55,15 @@ function ContactPage() {
     try {
       const result = await sendContactMessage({ data: form });
       if (!result.ok) {
+        if (result.debug) {
+          console.error("Contact form email error:", result.debug);
+        }
         setError(result.error);
         return;
       }
       setSubmitted(true);
     } catch {
-      setError("We couldn't send your message. Please try again or call us.");
+      setError("We couldn't send your message. Please try again or call us.bbbb");
     } finally {
       setSubmitting(false);
     }
@@ -63,20 +83,26 @@ function ContactPage() {
           {/* Top Quick Call Banner */}
           <div className="mb-16 rounded-2xl bg-gradient-to-r from-slate-900 via-emerald-950 to-slate-900 p-8 text-white shadow-elev-2 flex flex-col md:flex-row items-center justify-between gap-6 border border-emerald-500/30">
             <div>
-              <div className="text-xs uppercase tracking-widest text-emerald-400 font-bold mb-1">Direct Head Office Line</div>
-              <h3 className="font-display text-2xl md:text-3xl font-bold">Need Immediate Parts Support?</h3>
-              <p className="text-slate-300 text-sm mt-1">Connect directly with our Abu Dhabi Head Office for instant stock verification.</p>
+              <div className="text-xs uppercase tracking-widest text-emerald-400 font-bold mb-1">
+                Direct Head Office Line
+              </div>
+              <h3 className="font-display text-2xl md:text-3xl font-bold">
+                Need Immediate Parts Support?
+              </h3>
+              <p className="text-slate-300 text-sm mt-1">
+                Connect directly with our Abu Dhabi Head Office for instant stock verification.
+              </p>
             </div>
             <a
               href={`tel:${HEAD_OFFICE_PHONE}`}
               className="inline-flex items-center gap-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-6 py-3.5 shadow-lg shadow-emerald-600/30 transition-all text-base shrink-0"
             >
-              <Phone className="h-5 w-5 animate-pulse" /> Call Head Office ({HEAD_OFFICE_PHONE_DISPLAY})
+              <Phone className="h-5 w-5 animate-pulse" /> Call Head Office (
+              {HEAD_OFFICE_PHONE_DISPLAY})
             </a>
           </div>
 
           <div className="grid lg:grid-cols-2 gap-16 xl:gap-24 lg:items-start">
-
             {/* LEFT COLUMN — sticky wrapper is a plain div (no transform) */}
             <div className="lg:sticky lg:top-24">
               <motion.div
@@ -94,14 +120,26 @@ function ContactPage() {
                     animate={{ opacity: 1, scale: 1 }}
                     className="rounded-2xl border border-primary/20 bg-primary/5 p-10 text-center"
                   >
-                    <CheckCircle2 className="h-14 w-14 text-primary mx-auto mb-4" strokeWidth={1.5} />
+                    <CheckCircle2
+                      className="h-14 w-14 text-primary mx-auto mb-4"
+                      strokeWidth={1.5}
+                    />
                     <h3 className="font-display text-2xl font-semibold">Message received!</h3>
-                    <p className="mt-3 text-muted-foreground">Our team will get back to you within one business day.</p>
+                    <p className="mt-3 text-muted-foreground">
+                      Our team will get back to you within one business day.
+                    </p>
                     <button
                       onClick={() => {
                         setSubmitted(false);
                         setError("");
-                        setForm({ name: "", company: "", email: "", phone: "", subject: "", message: "" });
+                        setForm({
+                          name: "",
+                          company: "",
+                          email: "",
+                          phone: "",
+                          subject: "",
+                          message: "",
+                        });
                       }}
                       className="btn-primary mt-8"
                     >
@@ -112,19 +150,33 @@ function ContactPage() {
                   <form onSubmit={handleSubmit} className="space-y-5">
                     <div className="grid sm:grid-cols-2 gap-5">
                       <div>
-                        <label htmlFor="name" className="block text-sm font-medium text-ink mb-1.5">Full name *</label>
+                        <label htmlFor="name" className="block text-sm font-medium text-ink mb-1.5">
+                          Full name *
+                        </label>
                         <input
-                          id="name" name="name" type="text" required
-                          value={form.name} onChange={handleChange}
+                          id="name"
+                          name="name"
+                          type="text"
+                          required
+                          value={form.name}
+                          onChange={handleChange}
                           placeholder="John Smith"
                           className="w-full rounded-xl border border-border bg-card px-4 py-3 text-sm text-ink placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition-all"
                         />
                       </div>
                       <div>
-                        <label htmlFor="company" className="block text-sm font-medium text-ink mb-1.5">Company</label>
+                        <label
+                          htmlFor="company"
+                          className="block text-sm font-medium text-ink mb-1.5"
+                        >
+                          Company
+                        </label>
                         <input
-                          id="company" name="company" type="text"
-                          value={form.company} onChange={handleChange}
+                          id="company"
+                          name="company"
+                          type="text"
+                          value={form.company}
+                          onChange={handleChange}
                           placeholder="Your company"
                           className="w-full rounded-xl border border-border bg-card px-4 py-3 text-sm text-ink placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition-all"
                         />
@@ -133,19 +185,36 @@ function ContactPage() {
 
                     <div className="grid sm:grid-cols-2 gap-5">
                       <div>
-                        <label htmlFor="email" className="block text-sm font-medium text-ink mb-1.5">Email address *</label>
+                        <label
+                          htmlFor="email"
+                          className="block text-sm font-medium text-ink mb-1.5"
+                        >
+                          Email address *
+                        </label>
                         <input
-                          id="email" name="email" type="email" required
-                          value={form.email} onChange={handleChange}
+                          id="email"
+                          name="email"
+                          type="email"
+                          required
+                          value={form.email}
+                          onChange={handleChange}
                           placeholder="you@company.com"
                           className="w-full rounded-xl border border-border bg-card px-4 py-3 text-sm text-ink placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition-all"
                         />
                       </div>
                       <div>
-                        <label htmlFor="phone" className="block text-sm font-medium text-ink mb-1.5">Phone number</label>
+                        <label
+                          htmlFor="phone"
+                          className="block text-sm font-medium text-ink mb-1.5"
+                        >
+                          Phone number
+                        </label>
                         <input
-                          id="phone" name="phone" type="tel"
-                          value={form.phone} onChange={handleChange}
+                          id="phone"
+                          name="phone"
+                          type="tel"
+                          value={form.phone}
+                          onChange={handleChange}
                           placeholder="+971 50 000 0000"
                           className="w-full rounded-xl border border-border bg-card px-4 py-3 text-sm text-ink placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition-all"
                         />
@@ -153,29 +222,53 @@ function ContactPage() {
                     </div>
 
                     <div>
-                      <label htmlFor="subject" className="block text-sm font-medium text-ink mb-1.5">Subject *</label>
+                      <label
+                        htmlFor="subject"
+                        className="block text-sm font-medium text-ink mb-1.5"
+                      >
+                        Subject *
+                      </label>
                       <select
-                        id="subject" name="subject" required
-                        value={form.subject} onChange={handleChange}
+                        id="subject"
+                        name="subject"
+                        required
+                        value={form.subject}
+                        onChange={handleChange}
                         className="w-full rounded-xl border border-border bg-card px-4 py-3 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition-all appearance-none"
                       >
                         <option value="">Select a subject...</option>
-                        {subjects.map(s => <option key={s} value={s}>{s}</option>)}
+                        {subjects.map((s) => (
+                          <option key={s} value={s}>
+                            {s}
+                          </option>
+                        ))}
                       </select>
                     </div>
 
                     <div>
-                      <label htmlFor="message" className="block text-sm font-medium text-ink mb-1.5">Message *</label>
+                      <label
+                        htmlFor="message"
+                        className="block text-sm font-medium text-ink mb-1.5"
+                      >
+                        Message *
+                      </label>
                       <textarea
-                        id="message" name="message" required rows={6}
-                        value={form.message} onChange={handleChange}
+                        id="message"
+                        name="message"
+                        required
+                        rows={6}
+                        value={form.message}
+                        onChange={handleChange}
                         placeholder="Describe your requirements, part numbers, quantities, or any other details..."
                         className="w-full rounded-xl border border-border bg-card px-4 py-3 text-sm text-ink placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition-all resize-none"
                       />
                     </div>
 
                     {error && (
-                      <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+                      <p
+                        className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+                        role="alert"
+                      >
                         {error}
                       </p>
                     )}
@@ -211,20 +304,28 @@ function ContactPage() {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.5, delay: 0.2 + i * 0.1 }}
                     className={`rounded-2xl border ${
-                      b.isHeadOffice ? "border-emerald-500/40 bg-emerald-50/30" : "border-border bg-card"
+                      b.isHeadOffice
+                        ? "border-emerald-500/40 bg-emerald-50/30"
+                        : "border-border bg-card"
                     } p-7 card-lift`}
                   >
                     <div className="flex items-start gap-4">
-                      <div className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${
-                        b.isHeadOffice ? "bg-emerald-600 text-white" : "bg-primary/10 text-primary"
-                      }`}>
+                      <div
+                        className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${
+                          b.isHeadOffice
+                            ? "bg-emerald-600 text-white"
+                            : "bg-primary/10 text-primary"
+                        }`}
+                      >
                         <Building2 className="h-5 w-5" />
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between gap-2">
                           <h3 className="font-display font-bold text-lg tracking-tight flex items-center gap-2">
                             {b.name}
-                            {b.isHeadOffice && <Star className="h-4 w-4 text-amber-500 fill-amber-500" />}
+                            {b.isHeadOffice && (
+                              <Star className="h-4 w-4 text-amber-500 fill-amber-500" />
+                            )}
                           </h3>
                           {b.isHeadOffice && (
                             <span className="text-[10px] uppercase tracking-wider font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">
@@ -241,7 +342,10 @@ function ContactPage() {
                           <div className="flex gap-2.5 text-muted-foreground">
                             <Phone className="h-4 w-4 mt-0.5 text-primary shrink-0" />
                             <div>
-                              <a href={`tel:${b.phoneRaw}`} className="font-bold text-ink hover:text-emerald-600 transition-colors">
+                              <a
+                                href={`tel:${b.phoneRaw}`}
+                                className="font-bold text-ink hover:text-emerald-600 transition-colors"
+                              >
                                 Tel: {b.phone}
                               </a>
                               {b.secondaryPhone && (
@@ -258,7 +362,12 @@ function ContactPage() {
                           {b.email && (
                             <div className="flex gap-2.5 text-muted-foreground">
                               <Mail className="h-4 w-4 mt-0.5 text-primary shrink-0" />
-                              <a href={`mailto:${b.email}`} className="hover:text-primary transition-colors">{b.email}</a>
+                              <a
+                                href={`mailto:${b.email}`}
+                                className="hover:text-primary transition-colors"
+                              >
+                                {b.email}
+                              </a>
                             </div>
                           )}
                           <div className="flex gap-2.5 text-muted-foreground">
@@ -285,11 +394,9 @@ function ContactPage() {
                 ))}
               </div>
             </div>
-
           </div>
         </div>
       </section>
     </PageLayout>
   );
 }
-

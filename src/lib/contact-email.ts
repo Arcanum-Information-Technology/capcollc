@@ -17,7 +17,7 @@ export type ContactFormInput = {
   message: string;
 };
 
-type ContactResult = { ok: true } | { ok: false; error: string };
+type ContactResult = { ok: true } | { ok: false; error: string; debug?: string };
 
 function clean(value: unknown, max: number) {
   if (typeof value !== "string") return "";
@@ -150,8 +150,21 @@ export const sendContactMessage = createServerFn({ method: "POST" })
         text: textContent,
       });
     } catch (error) {
-      console.error("Outlook SMTP send failed", error);
-      return { ok: false, error: "We couldn't send your message. Please try again or call us." };
+      const err = error as {
+        code?: string;
+        responseCode?: number;
+        response?: string;
+        message?: string;
+      };
+      const debug = [err.code, err.responseCode, err.response || err.message]
+        .filter(Boolean)
+        .join(" | ");
+      console.error("Outlook SMTP send failed:", debug, error);
+      return {
+        ok: false,
+        error: "We couldn't send your message. Please try again or call us.",
+        debug,
+      };
     }
 
     return { ok: true };
